@@ -2,6 +2,9 @@ export type Status = 'backlog' | 'open' | 'in_progress' | 'review' | 'done' | 'c
 export type Priority = 'critical' | 'high' | 'medium' | 'low';
 export type Role = 'admin' | 'member' | 'viewer';
 
+// Strongest first: a token's scope list may also carry offline_access.
+const ROLES: readonly Role[] = ['admin', 'member', 'viewer'];
+
 export interface Project {
   id: string;
   name: string;
@@ -98,6 +101,13 @@ function requireScope(auth: AuthContext | undefined, ...required: string[]): voi
 
 export class Store {
   constructor(private db: D1Database, private auth?: AuthContext) {}
+
+  /** The caller's user id and role, from the verified token; null without one. */
+  identity(): { id: string; role: Role | null } | null {
+    if (!this.auth?.userId) return null;
+    const role = ROLES.find((r) => this.auth!.scopes.includes(r)) ?? null;
+    return { id: this.auth.userId, role };
+  }
 
   private async canAccessProject(projectId: string): Promise<boolean> {
     if (!this.auth?.userId) return true;
