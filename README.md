@@ -28,7 +28,8 @@ mcp-server/
 │   ├── auth.ts              HS256 JWT dev verifier + token generator (development only)
 │   ├── tools/
 │   │   ├── issues.ts        create, update, search, bulk_update_status
-│   │   └── projects.ts      create_project, delete_project (MRTR), generate_sprint_report (progress)
+│   │   ├── projects.ts      create_project, delete_project (MRTR), generate_sprint_report (progress)
+│   │   └── identity.ts      whoami
 │   ├── resources/
 │   │   ├── issues.ts        issue list, issue detail
 │   │   └── projects.ts      project list, project board, project activity
@@ -173,7 +174,7 @@ Pick Alice, Bob or Carol, enter that persona's password, and allow access. The t
 
 | Try this on `proj-demo` | Carol (viewer) | Bob (member) | Alice (admin) |
 |---|---|---|---|
-| `search_issues`, read the board or activity | ✅ | ✅ | ✅ |
+| `whoami`, `search_issues`, read the board or activity | ✅ | ✅ | ✅ |
 | `create_issue`, `update_issue`, `bulk_update_status` | ❌ `Forbidden` | ✅ | ✅ |
 | `create_project` | ❌ `Forbidden` | ✅ | ✅ |
 | `delete_project` | ❌ `Forbidden` | ❌ `Forbidden` (before any confirmation) | ✅ after you confirm |
@@ -186,7 +187,7 @@ To switch persona, remove the server's authentication in `/mcp` (or re-add the s
 
 ## MCP Features Demonstrated
 
-### Tools (7)
+### Tools (8)
 
 | Tool | Description | MCP Feature |
 |------|-------------|-------------|
@@ -197,6 +198,7 @@ To switch persona, remove the server's authentication in `/mcp` (or re-add the s
 | `bulk_update_status` | Change status of multiple issues | Batch operation |
 | `delete_project` | Delete a project and all its data | **MRTR** — destructive action confirmation |
 | `generate_sprint_report` | Generate a sprint report | **Progress notifications** via `progressToken` |
+| `whoami` | The caller's persona id, name and role | Identity from the verified token (see below) |
 
 ### Idempotent issue creation (`external_id`)
 
@@ -341,6 +343,8 @@ These are the pieces to understand if you want to extend the auth:
 - `validateToken()` in `src/oauth.ts` accepts dev tokens in development only. It also rejects tokens whose password fingerprint (`pwfp`) no longer matches the persona's current password.
 - `toAuthInfo()` maps the verified token onto the MCP SDK's `AuthInfo`, which the `Store` reads.
 
+**Why clients call `whoami` instead of reading the token.** To an OAuth client the access token is opaque: only the server that issued or validates it knows its format. Here production tokens really are opaque strings, and only development tokens are JWTs. A client that wants to show "signed in as Bob (member)" asks the resource server. `whoami` returns `{ id, name, role }` from the same verified identity the role checks use, and never echoes the token.
+
 ### RBAC Scopes
 
 | Scope | Permissions |
@@ -456,6 +460,7 @@ See [`MIGRATION.md`](./MIGRATION.md) for a detailed migration guide with before/
 | `src/auth.ts` | `createDevVerifier` / `createDevToken` — HS256 JWT test fixtures (development only) |
 | `src/tools/issues.ts` | Issue CRUD tools: `create_issue`, `update_issue`, `search_issues`, `bulk_update_status` |
 | `src/tools/projects.ts` | `create_project` (RBAC + membership), `delete_project` (MRTR), `generate_sprint_report` (progress notifications) |
+| `src/tools/identity.ts` | `whoami`: the caller's persona and role |
 | `src/resources/issues.ts` | Issue list, issue detail with comments |
 | `src/resources/projects.ts` | Project list, project board (grouped by status), activity feed |
 | `src/prompts/index.ts` | Triage, sprint summary, bug report prompts |

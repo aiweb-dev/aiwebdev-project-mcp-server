@@ -3,6 +3,7 @@ import type { ServerEventBus } from '@modelcontextprotocol/server';
 import type { Store } from './store.js';
 import { registerIssueTools } from './tools/issues.js';
 import { registerProjectTools } from './tools/projects.js';
+import { registerIdentityTools } from './tools/identity.js';
 import { registerIssueResources } from './resources/issues.js';
 import { registerProjectResources } from './resources/projects.js';
 import { registerPrompts } from './prompts/index.js';
@@ -26,6 +27,7 @@ export function createServer(store: Store, bus?: ServerEventBus): McpServer {
 
   registerIssueTools(server, store, bus);
   registerProjectTools(server, store, bus);
+  registerIdentityTools(server, store);
   registerIssueResources(server, store);
   registerProjectResources(server, store);
   registerPrompts(server);

@@ -195,6 +195,19 @@ describe('mcp-authorization: tokens and roles', () => {
     });
     expect(toolText(remove.body)).toContain('Forbidden');
   });
+
+  it('tells Bob (member) who he is', async () => {
+    const { access_token } = await loginAs('user-bob', 'member-pw-test');
+    const res = await mcp(access_token, 'tools/call', { name: 'whoami', arguments: {} });
+    expect(JSON.parse(toolText(res.body))).toEqual({ id: 'user-bob', name: 'Bob', role: 'member' });
+    expect(toolText(res.body)).not.toContain(access_token);
+  });
+
+  it('lets Carol (viewer) call whoami', async () => {
+    const { access_token } = await loginAs('user-carol', 'viewer-pw-test');
+    const res = await mcp(access_token, 'tools/call', { name: 'whoami', arguments: {} });
+    expect(JSON.parse(toolText(res.body))).toEqual({ id: 'user-carol', name: 'Carol', role: 'viewer' });
+  });
 });
 
 describe('mcp-authorization: password change invalidates sessions', () => {
