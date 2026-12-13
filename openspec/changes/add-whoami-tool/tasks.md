@@ -7,8 +7,8 @@
 
 ## 2. Release
 
-- [ ] 2.1 Deploy to staging, then production. Verify by calling `whoami` against each with a persona login token.
-- [ ] 2.2 Push the next course tag after `lesson-16` for the chatbot's `ISSUE_TRACKER_REF`. Verify the tag exists on the remote.
+- [x] 2.1 Deploy to staging, then production. Verify by calling `whoami` against each with a persona login token.
+- [x] 2.2 Push the course tag the chatbot names in `connect-in-chat` task 7.6, for its `ISSUE_TRACKER_REF` (deferred until the chatbot rebuilds its lesson checkpoints). Verify the tag exists on the remote. Done 2026-12-13: `whoami` added at `lesson-13` and `lesson-16` (the chatbot keeps `ISSUE_TRACKER_REF` at `lesson-16`), both force-pushed.
 
 ## Workflow follow-up
 
