@@ -43,7 +43,7 @@ All three environments live in one file, `wrangler.jsonc`:
 
 > **Gotcha:** `vars` and bindings such as `d1_databases` are **not inherited** by environments. A staging block without `vars` doesn't fall back to the top-level vars. It gets *no* vars, and `c.env.RESOURCE_URL` is `undefined` at runtime. Settings like `main` and `compatibility_date` *are* inherited. See [Adding a Variable or Binding](#adding-a-variable-or-binding).
 
-> **Gotcha:** The top level is never deployed. `pnpm deploy` exits with an error on purpose. If someone runs a bare `npx wrangler deploy`, it fails because the top-level `database_id` isn't a real database.
+> **Gotcha:** The top level is never deployed. `pnpm deploy` exits with an error on purpose. If someone runs a bare `npx wrangler deploy`, it fails because the top-level bindings use local-only ids (`local-oauth-kv` for `OAUTH_KV`, a placeholder `database_id` for `DB`). Wrangler checks the KV namespace first, so the error reads `KV namespace 'local-oauth-kv' is not valid. [code: 10042]`. Git-connected Workers Builds run a bare `npx wrangler deploy` by default, so set their deploy command to include `--env`.
 
 ## Development (Local)
 
@@ -307,5 +307,6 @@ That's the whole procedure, with no script to run. Each token records a fingerpr
 | `403 Forbidden: unexpected Host` on every request | The request's host doesn't match the host in `RESOURCE_URL` (DNS-rebinding protection) | Set `RESOURCE_URL` to exactly the deployed URL, or to the local port you're actually using |
 | `403` with `error code: 1050` on every path, and `wrangler tail` shows no requests | A Cloudflare Zero Trust Access application covers this hostname (often a wildcard such as `*.example.com`), so the edge blocks requests before the Worker runs | In Zero Trust → Access → Applications, add a self-hosted app for exactly this hostname with a **Bypass / Everyone** policy. MCP clients can't complete an Access login; the server's own OAuth is the auth layer. |
 | TLS or handshake errors right after the first deploy to a new hostname | The Custom Domain's certificate is still being issued | Wait a minute or two and retry. If it persists, check the Worker's **Settings → Domains & Routes** in the dashboard |
+| Deploy fails with `KV namespace 'local-oauth-kv' is not valid` (`code: 10042`) | The deploy ran without `--env`, so it used the top-level development config, which has local-only binding ids | `pnpm deploy:staging` or `pnpm deploy:production`. In Workers Builds, set **Settings → Build → Deploy command** to `npx wrangler deploy --env <env>` |
 | Deploy fails saying the hostname already has a DNS record | A Custom Domain can't take over an existing record | Delete the old record in the zone's DNS settings, then deploy again |
 | `pnpm dev` says port 8787 is in use | Another `wrangler dev` is still running | Stop it, or `pnpm dev --port 8788` and set `RESOURCE_URL` in `.dev.vars` to match |
