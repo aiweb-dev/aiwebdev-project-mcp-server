@@ -407,7 +407,7 @@ This is correct behavior. Era detection is based on the **request body**, not a 
 | Environment | Runs | URL | Deploy |
 |-------------|------|-----|--------|
 | `development` | Locally, `pnpm dev` | `http://localhost:8787` | Never |
-| `production` | Cloudflare, `issue-tracker-mcp-production` | `https://issue-tracker.course-projects.ai-web.dev` | `pnpm deploy` |
+| `production` | Cloudflare, `issue-tracker-mcp` | `https://issue-tracker.course-projects.ai-web.dev` | `pnpm deploy` |
 
 Production is the only hosted environment, and the top level of `wrangler.jsonc` describes it. `pnpm dev` overrides the few values that differ locally. `/auth/dev-token` only exists in development.
 

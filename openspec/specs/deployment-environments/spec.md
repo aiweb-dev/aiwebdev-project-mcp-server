@@ -33,7 +33,7 @@ The top level of `wrangler.jsonc` SHALL describe production, so that a plain dep
 
 #### Scenario: Plain deploy publishes production
 - **WHEN** a developer runs `pnpm deploy`
-- **THEN** the Worker `issue-tracker-mcp-production` is deployed with the production database, KV namespace and `ENVIRONMENT` of `production`
+- **THEN** the Worker `issue-tracker-mcp` is deployed with the production database, KV namespace and `ENVIRONMENT` of `production`
 
 #### Scenario: Forgetting the local overrides fails closed
 - **WHEN** the Worker runs without the development overrides
@@ -77,7 +77,7 @@ Production SHALL be served only at `issue-tracker.course-projects.ai-web.dev`, o
 - **THEN** the response is `401` with a `WWW-Authenticate` header pointing at that hostname's protected resource metadata
 
 #### Scenario: workers.dev hostname is not served
-- **WHEN** a client requests `issue-tracker-mcp-production.enhancedigital.workers.dev`
+- **WHEN** a client requests `issue-tracker-mcp.enhancedigital.workers.dev`
 - **THEN** the Worker does not handle the request
 
 #### Scenario: Tokens from the old hostname are not accepted

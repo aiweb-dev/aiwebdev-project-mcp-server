@@ -7,7 +7,7 @@ This guide covers how the Issue Tracker MCP server is configured for its two env
 | | Development | Production |
 |---|---|---|
 | **Runs** | Your machine (`pnpm dev`) | Cloudflare |
-| **Worker** | n/a | `issue-tracker-mcp-production` |
+| **Worker** | n/a | `issue-tracker-mcp` |
 | **URL** | `http://localhost:8787` | `https://issue-tracker.course-projects.ai-web.dev` |
 | **D1 database** | Local SQLite in `.wrangler/state` | `issue-tracker-db-production` |
 | **OAuth KV (grants, tokens)** | Local, in `.wrangler/state` | `OAUTH_KV` |
@@ -26,7 +26,7 @@ There is one hosted environment. Development never touches it: Wrangler simulate
 
 ```jsonc
 {
-  "name": "issue-tracker-mcp-production",
+  "name": "issue-tracker-mcp",
   "routes": [{ "pattern": "issue-tracker.course-projects.ai-web.dev", "custom_domain": true }],
   "d1_databases": [ /* production database */ ],
   "kv_namespaces": [ /* production OAuth KV */ ],
@@ -197,7 +197,7 @@ curl $URL/.well-known/oauth-protected-resource/mcp
 curl -i -X POST $URL/auth/dev-token
 
 # The workers.dev URL is off → Cloudflare's own error, not a response from the Worker
-curl -i https://issue-tracker-mcp-production.<subdomain>.workers.dev/mcp
+curl -i https://issue-tracker-mcp.<subdomain>.workers.dev/mcp
 ```
 
 Then sign in end to end with Claude Code:
