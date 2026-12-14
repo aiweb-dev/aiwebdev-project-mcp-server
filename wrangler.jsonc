@@ -1,87 +1,42 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "issue-tracker-mcp",
+  // Production is the only hosted environment, and the top level of this file is it.
+  // The name keeps its "-production" suffix so `wrangler deploy` updates the existing
+  // Worker (and keeps its secrets and Custom Domain) rather than creating a new one.
+  "name": "issue-tracker-mcp-production",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-23",
-  // Inherited by every environment. The OAuth server fetches Client ID
-  // Metadata Documents, and this flag stops those fetches reaching private addresses.
+  // The OAuth server fetches Client ID Metadata Documents, and this flag stops
+  // those fetches reaching private addresses.
   "compatibility_flags": ["global_fetch_strictly_public"],
 
-  // ── Development (top level) ─────────────────────────────────
-  // Used by `pnpm dev` only. Never deploy the top level — always pass
-  // `--env staging` or `--env production`. The database_id below is a
-  // local-only key for .wrangler/state, so an accidental bare
-  // `wrangler deploy` fails instead of shipping dev config.
-  // Secrets for this env live in .dev.vars (gitignored).
+  // Served only at issue-tracker.course-projects.ai-web.dev (Custom Domain: Cloudflare
+  // manages its DNS record and certificate; workers.dev is off).
+  "workers_dev": false,
+  "routes": [{ "pattern": "issue-tracker.course-projects.ai-web.dev", "custom_domain": true }],
+  "observability": { "enabled": true },
+  // Restore the shared demo project every hour, on the hour.
+  "triggers": { "crons": ["0 * * * *"] },
+
+  // `wrangler dev` simulates D1 and KV locally (state lives in .wrangler/state), so these
+  // production ids are never touched by `pnpm dev` or the tests. Secrets for production:
+  // `wrangler secret put <NAME>` for AUTH_SECRET and PERSONA_PASSWORD_ADMIN / _MEMBER / _VIEWER.
+  // Locally they come from .dev.vars (gitignored).
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "issue-tracker-db",
-      "database_id": "TODO_REPLACE_WITH_ACTUAL_ID"
+      "database_name": "issue-tracker-db-production",
+      "database_id": "314247dc-9d86-490a-9189-7a247820146a"
     }
   ],
-  // OAuth grants and tokens (hashed). Local-only id, like the database above.
-  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "local-oauth-kv" }],
+  // OAuth grants and tokens (hashed).
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "98e4cf32f86d431aaf8bdbb11e6214dd" }],
+
   "vars": {
-    "ENVIRONMENT": "development",
-    "RESOURCE_URL": "http://localhost:8787/mcp",
-    "AUTH_SERVER_URL": "http://localhost:8787"
-  },
-
-  // `vars`, `d1_databases` and `kv_namespaces` are NOT inherited by environments —
-  // each env below must redeclare them in full.
-  "env": {
-    // ── Staging ───────────────────────────────────────────────
-    // Deployed as `issue-tracker-mcp-staging`, served only at
-    // staging.issue-tracker.course-projects.ai-web.dev (Custom Domain: Cloudflare
-    // manages its DNS record and certificate; workers.dev is off).
-    // Secrets: `wrangler secret put <NAME> --env staging` for AUTH_SECRET and
-    // PERSONA_PASSWORD_ADMIN / _MEMBER / _VIEWER.
-    "staging": {
-      "workers_dev": false,
-      "routes": [{ "pattern": "staging.issue-tracker.course-projects.ai-web.dev", "custom_domain": true }],
-      "observability": { "enabled": true },
-      // Restore the shared demo project every hour, on the hour.
-      "triggers": { "crons": ["0 * * * *"] },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "issue-tracker-db-staging",
-          "database_id": "7318aa55-c134-4a2d-9b60-c37190c38e95"
-        }
-      ],
-      "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "33d67204c1e743db8fb063fd9e5b06bb" }],
-      "vars": {
-        "ENVIRONMENT": "staging",
-        "RESOURCE_URL": "https://staging.issue-tracker.course-projects.ai-web.dev/mcp",
-        "AUTH_SERVER_URL": "https://staging.issue-tracker.course-projects.ai-web.dev"
-      }
-    },
-
-    // ── Production ────────────────────────────────────────────
-    // Deployed as `issue-tracker-mcp-production`, served only at
-    // issue-tracker.course-projects.ai-web.dev (Custom Domain, workers.dev off).
-    // Secrets: same names as staging, with different values, so staging
-    // tokens and passwords don't work here.
-    "production": {
-      "workers_dev": false,
-      "routes": [{ "pattern": "issue-tracker.course-projects.ai-web.dev", "custom_domain": true }],
-      "observability": { "enabled": true },
-      // Restore the shared demo project every hour, on the hour.
-      "triggers": { "crons": ["0 * * * *"] },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "issue-tracker-db-production",
-          "database_id": "314247dc-9d86-490a-9189-7a247820146a"
-        }
-      ],
-      "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "98e4cf32f86d431aaf8bdbb11e6214dd" }],
-      "vars": {
-        "ENVIRONMENT": "production",
-        "RESOURCE_URL": "https://issue-tracker.course-projects.ai-web.dev/mcp",
-        "AUTH_SERVER_URL": "https://issue-tracker.course-projects.ai-web.dev"
-      }
-    }
+    // Overridden to "development" by `pnpm dev` (--var), and by the test config. The dev-token
+    // endpoint keys off this and fails closed: anything but "development" disables it.
+    "ENVIRONMENT": "production",
+    "RESOURCE_URL": "https://issue-tracker.course-projects.ai-web.dev/mcp",
+    "AUTH_SERVER_URL": "https://issue-tracker.course-projects.ai-web.dev"
   }
 }

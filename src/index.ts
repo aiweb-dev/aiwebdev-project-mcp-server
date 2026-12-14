@@ -14,7 +14,7 @@ export type Bindings = {
   AUTH_SECRET: string;
   RESOURCE_URL: string;
   AUTH_SERVER_URL: string;
-  ENVIRONMENT: 'development' | 'staging' | 'production';
+  ENVIRONMENT: 'development' | 'production';
   PERSONA_PASSWORD_ADMIN: string;
   PERSONA_PASSWORD_MEMBER: string;
   PERSONA_PASSWORD_VIEWER: string;
@@ -112,7 +112,7 @@ app.all('/mcp', (c) => getResourceServer(c.env, mcpHandler).fetch(c.req.raw, c.e
 
 export default {
   fetch: app.fetch,
-  // Hourly on staging and production (wrangler.jsonc triggers): restore the shared demo project.
+  // Hourly in production (wrangler.jsonc triggers): restore the shared demo project.
   scheduled(_controller, env, ctx) {
     ctx.waitUntil(resetDemoData(env.DB));
   },

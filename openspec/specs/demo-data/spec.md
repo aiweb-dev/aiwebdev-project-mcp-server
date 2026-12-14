@@ -29,14 +29,14 @@ A reset SHALL remove all projects, issues, comments, members and activity, inclu
 - **THEN** Carol's existing token still works
 
 ### Requirement: Scheduled reset on hosted environments
-Staging and production SHALL reset the demo data automatically every hour, on the hour. Development SHALL NOT reset on a schedule.
+Production SHALL reset the demo data automatically every hour, on the hour. Development SHALL NOT reset on a schedule.
 
 #### Scenario: Deleted demo project comes back
-- **WHEN** Alice deletes `proj-demo` on staging
+- **WHEN** Alice deletes `proj-demo` on production
 - **THEN** `proj-demo` exists again after the next hourly reset
 
 ### Requirement: On-demand reset
-Each environment SHALL offer a command that resets its demo data immediately: `pnpm db:reset:local`, `pnpm db:reset:staging` and `pnpm db:reset:production`.
+Each environment SHALL offer a command that resets its demo data immediately: `pnpm db:reset:local` and `pnpm db:reset:production`.
 
 #### Scenario: Manual local reset
 - **WHEN** a developer runs `pnpm db:reset:local` after applying the schema

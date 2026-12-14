@@ -132,7 +132,7 @@ Tokens from the development token endpoint SHALL be accepted by the MCP endpoint
 - **THEN** the call succeeds
 
 #### Scenario: Dev token rejected when hosted
-- **WHEN** the same kind of token is presented on staging
+- **WHEN** the same kind of token is presented on production
 - **THEN** the response is `401`
 
 ### Requirement: Caller identity tool

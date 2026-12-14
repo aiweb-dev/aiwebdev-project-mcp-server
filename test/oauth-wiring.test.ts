@@ -77,8 +77,8 @@ describe('mcp-authorization: dev tokens accepted only in development', () => {
 
   it('rejects a dev token outside development', async () => {
     const token = await devToken('user-carol', 'viewer');
-    const staging = { ...env, ENVIRONMENT: 'staging' } as typeof env;
-    const response = await mcp(token, 'tools/list', {}, staging);
+    const production = { ...env, ENVIRONMENT: 'production' } as typeof env;
+    const response = await mcp(token, 'tools/list', {}, production);
     expect(response.status).toBe(401);
   });
 });

@@ -52,4 +52,4 @@ A small `matchesPrefix(candidate, typed)` helper (case-insensitive, empty matche
 
 ## Migration Plan
 
-This only adds things: new capability, new request handler, docs. Deploy through the usual `deploy:staging` then `deploy:production`. No schema or data migration. To roll back, redeploy the previous version.
+This only adds things: new capability, new request handler, docs. Deploy with `pnpm deploy`. No schema or data migration. To roll back, redeploy the previous version.

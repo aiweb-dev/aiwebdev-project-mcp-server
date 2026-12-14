@@ -4,9 +4,10 @@ context: |
   Teaching project for the "AI for Web Dev" course. There are no real users: roles are simulated
   personas, and README.md's teaching narrative (MCP 2026-07-28, RFC 9728 discovery, the 401 challenge,
   audience checks) must stay accurate after every change.
-  Three environments (development = local only; staging and production = Cloudflare). Wrangler vars
-  and bindings are not inherited by env.* blocks, so every new var or binding goes in all three
-  blocks of wrangler.jsonc and in the Bindings type in src/index.ts.
+  Two environments: development (local only) and production (Cloudflare). The top level of
+  wrangler.jsonc is production; `pnpm dev` and vitest.config.ts override the vars that differ locally
+  (ENVIRONMENT, RESOURCE_URL, AUTH_SERVER_URL). A new var goes in wrangler.jsonc, in those overrides if
+  development needs another value, and in the Bindings type in src/index.ts.
   compatibility_date must not exceed what the installed Wrangler's workerd supports (currently 2026-09-23).
   The dev-token endpoint must stay development-only and fail closed.
 

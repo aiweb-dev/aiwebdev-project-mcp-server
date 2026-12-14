@@ -1,6 +1,6 @@
 -- Demo data shared by every student. Resetting wipes everything students created
--- and restores this state. Used by the hourly cron (staging/production) and by
--- `pnpm db:reset:<env>`. One statement per `;` at end of line (see src/sql.ts).
+-- and restores this state. Used by the hourly cron (production) and by
+-- `pnpm db:reset:local` / `pnpm db:reset:production`. One statement per `;` at end of line (see src/sql.ts).
 
 DELETE FROM activity;
 DELETE FROM comments;
@@ -44,7 +44,7 @@ INSERT INTO issues (id, project_id, title, description, status, priority, assign
    'closed', 'low', NULL, '["feature","search"]', datetime('now', '-15 days'), datetime('now', '-10 days'));
 
 INSERT INTO comments (id, issue_id, author_id, text, created_at) VALUES
-  ('demo-comment-1', 'demo-issue-1', 'user-alice', 'Reproduced on staging. Bob, can you take this one?', datetime('now', '-5 days')),
+  ('demo-comment-1', 'demo-issue-1', 'user-alice', 'Reproduced on production. Bob, can you take this one?', datetime('now', '-5 days')),
   ('demo-comment-2', 'demo-issue-1', 'user-bob', 'On it. Looks like the client never retries the login after the refresh fails.', datetime('now', '-1 days')),
   ('demo-comment-3', 'demo-issue-4', 'user-carol', 'Draft is ready for review.', datetime('now', '-1 days'));
 

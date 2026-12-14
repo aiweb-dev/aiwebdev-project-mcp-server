@@ -20,7 +20,7 @@
 ## 4. README: completions, logging, experimental and extensions
 
 - [ ] 4.1 Add a **Completions** subsection under "MCP Features Demonstrated" in `README.md`: what gets completed, the membership rule and why a completion endpoint is a read endpoint, and a `completion/complete` request/response example copied from what the tests in group 3 observe. Mark the completable argument and variables in the Prompts and Resources tables.
-- [ ] 4.2 Add a **Logging** subsection. Cover the `logging` capability's deprecation (SEP-2577, kept for at least 12 months), why it doesn't fit a stateless protocol (`logging/setLevel` was session state, and `notifications/message` went to the client rather than the developer), and what to use here instead: `observability.enabled` in `wrangler.jsonc`, `pnpm tail:staging`/`tail:production`, stderr for stdio servers, and OpenTelemetry with the `traceparent`/`tracestate` `_meta` keys (SEP-414). Check every named script and setting against `package.json` and `wrangler.jsonc`.
+- [ ] 4.2 Add a **Logging** subsection. Cover the `logging` capability's deprecation (SEP-2577, kept for at least 12 months), why it doesn't fit a stateless protocol (`logging/setLevel` was session state, and `notifications/message` went to the client rather than the developer), and what to use here instead: `observability.enabled` in `wrangler.jsonc`, `pnpm tail`, stderr for stdio servers, and OpenTelemetry with the `traceparent`/`tracestate` `_meta` keys (SEP-414). Check every named script and setting against `package.json` and `wrangler.jsonc`.
 - [ ] 4.3 Add an **Experimental & Extensions** subsection explaining the `experimental` and `extensions` capability maps on both client and server: what each is for, and that both sides must opt in. State that this server declares neither. Check the field names against `ServerCapabilitiesSchema` in `@modelcontextprotocol/core`.
 
 ## 5. Tasks correction (README + MIGRATION)
@@ -35,5 +35,5 @@
 
 ## Workflow follow-up
 
-- Deploy to staging (`pnpm deploy:staging`) and check completions as Carol from Claude Code before deploying to production.
+- Check completions locally as Carol from Claude Code (`pnpm dev`) before deploying to production with `pnpm deploy`.
 - Archive the change with `/opsx:archive` once it's reviewed. That creates `openspec/specs/argument-completion/spec.md`.

@@ -10,12 +10,12 @@ async function call(request: Request, bindings: typeof env = env): Promise<Respo
   return response;
 }
 
-const STAGING_URL = 'https://staging.issue-tracker.example.test';
+const HOSTED_URL = 'https://issue-tracker.example.test';
 
 describe('deployment-environments: requests to the configured hostname are served', () => {
   it('accepts the hosted hostname when it matches RESOURCE_URL', async () => {
-    const staging = { ...env, ENVIRONMENT: 'staging', RESOURCE_URL: `${STAGING_URL}/mcp` } as typeof env;
-    const response = await call(new Request(`${STAGING_URL}/auth/dev-token`, { method: 'POST' }), staging);
+    const hosted = { ...env, ENVIRONMENT: 'production', RESOURCE_URL: `${HOSTED_URL}/mcp` } as typeof env;
+    const response = await call(new Request(`${HOSTED_URL}/auth/dev-token`, { method: 'POST' }), hosted);
     // Reached the app's dev-token gate (404 outside development), not Host validation (403).
     expect(response.status).toBe(404);
   });

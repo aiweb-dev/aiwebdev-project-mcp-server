@@ -43,7 +43,7 @@ mcp-server/
 ├── wrangler.jsonc            Cloudflare Workers config
 ├── mcp.json                 MCP Inspector config
 ├── .dev.vars.example        Template for local dev secrets (copy to .dev.vars)
-├── ENVIRONMENTS.md          Dev / staging / production setup and deploy workflow
+├── ENVIRONMENTS.md          Dev / production setup and deploy workflow
 ├── MIGRATION.md             2025-11-25 → 2026-07-28 migration guide
 └── package.json
 ```
@@ -158,7 +158,7 @@ Your instructor gives you the passwords for the hosted server. Locally they're w
 ### 1. Connect with no token
 
 ```bash
-claude mcp add --transport http issue-tracker https://staging.issue-tracker.course-projects.ai-web.dev/mcp
+claude mcp add --transport http issue-tracker https://issue-tracker.course-projects.ai-web.dev/mcp
 ```
 
 Then run `/mcp` in Claude Code and choose **Authenticate**. Here is what happens, and each step is part of the MCP spec:
@@ -181,7 +181,7 @@ Pick Alice, Bob or Carol, enter that persona's password, and allow access. The t
 
 To switch persona, remove the server's authentication in `/mcp` (or re-add the server), then authenticate again and pick someone else.
 
-> **The demo resets every hour.** On staging and production, everything students changed is wiped and `proj-demo` is restored on the hour, so go ahead and delete it as Alice. Resets never sign you out.
+> **The demo resets every hour.** On the hosted server, everything students changed is wiped and `proj-demo` is restored on the hour, so go ahead and delete it as Alice. Resets never sign you out.
 
 > **Sessions end when a password changes.** If your instructor rotates a persona's password, your next request gets a `401` and Claude Code sends you back to the login page.
 
@@ -361,7 +361,7 @@ The `Store` constructor receives `{ userId, scopes }`. When `userId` is set, rea
 
 [MCP Inspector](https://github.com/modelcontextprotocol/inspector) is a developer tool for testing and debugging MCP servers. This project includes an `mcp.json` config file for the inspector.
 
-> **Development only:** the Inspector authenticates with dev tokens from `/auth/dev-token`, which only exist in development. To explore staging or production, connect Claude Code and use the persona login (see [Trying the Roles](#trying-the-roles)).
+> **Development only:** the Inspector authenticates with dev tokens from `/auth/dev-token`, which only exist in development. To explore the hosted server, connect Claude Code and use the persona login (see [Trying the Roles](#trying-the-roles)).
 
 ### Quick Start
 
@@ -407,15 +407,14 @@ This is correct behavior. Era detection is based on the **request body**, not a 
 | Environment | Runs | URL | Deploy |
 |-------------|------|-----|--------|
 | `development` | Locally, `pnpm dev` | `http://localhost:8787` | Never |
-| `staging` | Cloudflare, `issue-tracker-mcp-staging` | `https://staging.issue-tracker.course-projects.ai-web.dev` | `pnpm deploy:staging` |
-| `production` | Cloudflare, `issue-tracker-mcp-production` | `https://issue-tracker.course-projects.ai-web.dev` | `pnpm deploy:production` |
+| `production` | Cloudflare, `issue-tracker-mcp-production` | `https://issue-tracker.course-projects.ai-web.dev` | `pnpm deploy` |
 
-Each hosted environment has its own Worker, D1 database and `AUTH_SECRET`. `/auth/dev-token` only exists in development.
+Production is the only hosted environment, and the top level of `wrangler.jsonc` describes it. `pnpm dev` overrides the few values that differ locally. `/auth/dev-token` only exists in development.
 
 See [`ENVIRONMENTS.md`](./ENVIRONMENTS.md) for:
 
-- one-time setup of staging and production
-- the promotion workflow
+- one-time setup of production
+- the deploy workflow
 - schema changes and rollback
 - troubleshooting
 
